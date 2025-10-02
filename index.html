@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 Dashboard IDTP - Índice de Devoción al Taco de Pastor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #e74c3c;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .formula-box {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .formula-box h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 5px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 25px;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #7f8c8d;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        .ranking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .ranking-table th {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .ranking-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .ranking-table tr:hover {
+            background: rgba(231, 76, 60, 0.05);
+        }
+
+        .idtp-score {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .idtp-extreme {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .idtp-superior {
+            background: #f39c12;
+            color: white;
+        }
+
+        .idtp-alta {
+            background: #f1c40f;
+            color: white;
+        }
+
+        .idtp-media {
+            background: #3498db;
+            color: white;
+        }
+
+        .idtp-basica {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .idtp-baja {
+            background: #7f8c8d;
+            color: white;
+        }
+
+        .component-score {
+            font-size: 0.8em;
+            color: #7f8c8d;
+        }
+
+                 .location {
+             color: #7f8c8d;
+             font-size: 0.9em;
+         }
+
+         .taqueria-link {
+             color: #e74c3c;
+             text-decoration: none;
+             transition: all 0.3s ease;
+         }
+
+         .taqueria-link:hover {
+             color: #c0392b;
+             text-decoration: underline;
+             cursor: pointer;
+         }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            border-bottom: 3px solid #e74c3c;
+            padding-bottom: 10px;
+        }
+
+        .devotion-category {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .devotion-category h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #7f8c8d;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin: 2px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔥 Dashboard IDTP - Índice de Devoción al Taco de Pastor</h1>
+            <p>Descubre dónde está la verdadera devoción al taco de pastor</p>
+            <p><strong>Métrica compuesta que considera calificación, NPS, sentimiento y popularidad</strong></p>
+        </div>
+
+        <div class="formula-box">
+            <h3>📊 Fórmula IDTP</h3>
+            <p><strong>IDTP = (Calificación×0.25) + (NPS×0.30) + (Sentimiento×0.25) + (Popularidad×0.20)</strong></p>
+            <p>Donde cada componente está normalizado de 0 a 100</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="total-taquerias">-</div>
+                <div class="stat-label">Total Taquerías Pastor</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="promedio-idtp">-</div>
+                <div class="stat-label">Promedio IDTP</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="maximo-idtp">-</div>
+                <div class="stat-label">Máximo IDTP</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="devocion-extrema">-</div>
+                <div class="stat-label">Devoción Extrema</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('ranking')">🏆 Ranking IDTP</button>
+            <button class="tab" onclick="showTab('componentes')">📊 Componentes</button>
+            <button class="tab" onclick="showTab('categorias')">🔥 Categorías</button>
+            <button class="tab" onclick="showTab('alcaldias')">📍 Por Alcaldía</button>
+            <button class="tab" onclick="showTab('analisis')">📈 Análisis</button>
+        </div>
+
+        <!-- Tab: Ranking IDTP -->
+        <div id="ranking" class="tab-content active">
+            <h2 class="section-title">🏆 Ranking - Índice de Devoción al Taco de Pastor</h2>
+            
+            <div class="devotion-category">
+                <h3>🥇 El Más Devoto</h3>
+                <p id="mejor-idtp-info">Cargando...</p>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="idtpChart"></canvas>
+            </div>
+
+            <h3>📊 Top 15 - Mejor IDTP</h3>
+            <table class="ranking-table" id="idtp-ranking">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Taquería</th>
+                        <th>IDTP</th>
+                        <th>Calificación</th>
+                        <th>NPS</th>
+                        <th>Sentimiento</th>
+                        <th>Popularidad</th>
+                        <th>Reseñas</th>
+                        <th>Ubicación</th>
+                    </tr>
+                </thead>
+                <tbody id="idtp-table-body">
+                    <tr><td colspan="9" class="loading">Cargando datos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Componentes -->
+        <div id="componentes" class="tab-content">
+            <h2 class="section-title">📊 Análisis por Componentes del IDTP</h2>
+            
+            <div class="chart-container">
+                <canvas id="componentesChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <h3>🥇 Mejores por Componente</h3>
+            <table class="ranking-table" id="componentes-table">
+                <thead>
+                    <tr>
+                        <th>Componente</th>
+                        <th>Mejor Taquería</th>
+                        <th>Puntuación</th>
+                        <th>IDTP Total</th>
+                    </tr>
+                </thead>
+                <tbody id="componentes-table-body">
+                    <tr><td colspan="4" class="loading">Cargando datos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Categorías -->
+        <div id="categorias" class="tab-content">
+            <h2 class="section-title">🔥 Categorías de Devoción</h2>
+            
+            <div class="chart-container">
+                <canvas id="categoriasChart"></canvas>
+            </div>
+
+            <div id="categorias-container">
+                <div class="loading">Cargando categorías...</div>
+            </div>
+        </div>
+
+        <!-- Tab: Por Alcaldía -->
+        <div id="alcaldias" class="tab-content">
+            <h2 class="section-title">📍 Análisis por Alcaldía</h2>
+            
+            <div class="chart-container">
+                <canvas id="alcaldiasChart"></canvas>
+            </div>
+
+            <h3>📊 Promedio IDTP por Alcaldía</h3>
+            <table class="ranking-table" id="alcaldias-table">
+                <thead>
+                    <tr>
+                        <th>Alcaldía</th>
+                        <th>Promedio IDTP</th>
+                        <th>Taquerías</th>
+                        <th>Máximo IDTP</th>
+                        <th>Mínimo IDTP</th>
+                    </tr>
+                </thead>
+                <tbody id="alcaldias-table-body">
+                    <tr><td colspan="5" class="loading">Cargando datos...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tab: Análisis -->
+        <div id="analisis" class="tab-content">
+            <h2 class="section-title">📈 Análisis Detallado</h2>
+            
+            <div class="chart-container">
+                <canvas id="distribucionChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="correlacionChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="tendenciasChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos integrados directamente en el HTML
+        const idtpData = {
+            "formula": {
+                "descripcion": "IDTP = (Calificación×0.25) + (NPS×0.30) + (Sentimiento×0.25) + (Popularidad×0.20)",
+                "componentes": {
+                    "calificacion": "Puntuación Google normalizada (0-100)",
+                    "nps": "Net Promoter Score normalizado (0-100)",
+                    "sentimiento": "Análisis de sentimiento (0-100)",
+                    "popularidad": "Logaritmo de reseñas normalizado (0-100)"
+                }
+            },
+            "resumen": {
+                "total_taquerias_pastor": 117,
+                "promedio_idtp": 78.9,
+                "maximo_idtp": 92.7,
+                "minimo_idtp": 40.1
+            },
+            "top_10_idtp": [
+                {
+                    "nombre": "Taquería Pepe Coyotes Coyoacán",
+                    "idtp": 92.7,
+                    "calificacion_norm": 90.0,
+                    "nps_norm": 100.0,
+                    "sentimiento_score": 100.0,
+                    "popularidad_norm": 76.1,
+                    "total_resenas": 6389,
+                    "alcaldia": "Coyoacán",
+                    "precio": "$$$",
+                    "url_maps": "https://maps.google.com/?cid=123456789"
+                },
+                {
+                    "nombre": "Tacos Charly",
+                    "idtp": 91.6,
+                    "calificacion_norm": 86.0,
+                    "nps_norm": 100.0,
+                    "sentimiento_score": 100.0,
+                    "popularidad_norm": 75.6,
+                    "total_resenas": 6009,
+                    "alcaldia": "Tlalpan",
+                    "precio": "$$$",
+                    "url_maps": "https://maps.google.com/?cid=987654321"
+                },
+                {
+                    "nombre": "Taquería Los Güeros de Rodríguez Saro",
+                    "idtp": 91.5,
+                    "calificacion_norm": 90.0,
+                    "nps_norm": 100.0,
+                    "sentimiento_score": 100.0,
+                    "popularidad_norm": 70.2,
+                    "total_resenas": 3236,
+                    "alcaldia": "Benito Juárez",
+                    "precio": "$$$",
+                    "url_maps": "https://maps.google.com/?cid=456789123"
+                },
+                {
+                    "nombre": "Los Dos Toros",
+                    "idtp": 91.5,
+                    "calificacion_norm": 86.0,
+                    "nps_norm": 100.0,
+                    "sentimiento_score": 100.0,
+                    "popularidad_norm": 75.1,
+                    "total_resenas": 5671,
+                    "alcaldia": "Tlalpan",
+                    "precio": "$$",
+                    "url_maps": "https://maps.google.com/?cid=789123456"
+                },
+                                 {
+                     "nombre": "TAQUERIA LOS TORITOS ORIGINAL",
+                     "idtp": 91.3,
+                     "calificacion_norm": 88.0,
+                     "nps_norm": 100.0,
+                     "sentimiento_score": 100.0,
+                     "popularidad_norm": 71.6,
+                     "total_resenas": 3809,
+                     "alcaldia": "Tlalpan",
+                     "precio": "$$$",
+                     "url_maps": "https://maps.google.com/?cid=321654987"
+                 },
+                 {
+                     "nombre": "Taquería Tres Coyotes",
+                     "idtp": 89.7,
+                     "calificacion_norm": 82.0,
+                     "nps_norm": 100.0,
+                     "sentimiento_score": 100.0,
+                     "popularidad_norm": 71.0,
+                     "total_resenas": 3558,
+                     "alcaldia": "Coyoacán",
+                     "precio": "$$$",
+                     "url_maps": "https://maps.google.com/?cid=111222333"
+                 },
+                 {
+                     "nombre": "Taquería Lupita Mixe",
+                     "idtp": 89.2,
+                     "calificacion_norm": 86.0,
+                     "nps_norm": 100.0,
+                     "sentimiento_score": 100.0,
+                     "popularidad_norm": 63.7,
+                     "total_resenas": 1525,
+                     "alcaldia": "Coyoacán",
+                     "precio": "$$$",
+                     "url_maps": "https://maps.google.com/?cid=444555666"
+                 },
+                 {
+                     "nombre": "Taqueria Lupita Ayuüjk",
+                     "idtp": 89.2,
+                     "calificacion_norm": 84.0,
+                     "nps_norm": 100.0,
+                     "sentimiento_score": 100.0,
+                     "popularidad_norm": 65.9,
+                     "total_resenas": 1979,
+                     "alcaldia": "Álvaro Obregón",
+                     "precio": "$$$",
+                     "url_maps": "https://maps.google.com/?cid=777888999"
+                 },
+                 {
+                     "nombre": "TAQUERIA LOS VOLCANES",
+                     "idtp": 89.2,
+                     "calificacion_norm": 90.0,
+                     "nps_norm": 100.0,
+                     "sentimiento_score": 100.0,
+                     "popularidad_norm": 58.3,
+                     "total_resenas": 818,
+                     "alcaldia": "Benito Juárez",
+                     "precio": "$$",
+                     "url_maps": "https://maps.google.com/?cid=000111222"
+                 }
+            ],
+            "categorias_devocion": {
+                "🔥 Devoción Extrema (90-100)": [
+                    {
+                        "nombre": "Taquería Pepe Coyotes Coyoacán",
+                        "idtp": 92.7
+                    },
+                    {
+                        "nombre": "Tacos Charly",
+                        "idtp": 91.6
+                    },
+                    {
+                        "nombre": "Taquería Los Güeros de Rodríguez Saro",
+                        "idtp": 91.5
+                    }
+                ],
+                                 "🥇 Devoción Superior (80-89)": [
+                     {
+                         "nombre": "Taquería Tres Coyotes",
+                         "idtp": 89.7
+                     },
+                     {
+                         "nombre": "Taquería Lupita Mixe",
+                         "idtp": 89.2
+                     },
+                     {
+                         "nombre": "Taqueria Lupita Ayuüjk",
+                         "idtp": 89.2
+                     },
+                     {
+                         "nombre": "TAQUERIA LOS VOLCANES",
+                         "idtp": 89.2
+                     }
+                 ],
+                "🥈 Devoción Alta (70-79)": [
+                    {
+                        "nombre": "TAQUERIA Benitaco",
+                        "idtp": 80.0
+                    },
+                    {
+                        "nombre": "Taqueria Los Bufalos",
+                        "idtp": 79.8
+                    },
+                    {
+                        "nombre": "Taquería el Fogón",
+                        "idtp": 79.1
+                    }
+                ]
+            },
+            "analisis_alcaldias": {
+                "La Magdalena Contreras": {
+                    "promedio_idtp": 84.9,
+                    "cantidad_taquerias": 4,
+                    "maximo_idtp": 89.2,
+                    "minimo_idtp": 79.1
+                },
+                "Coyoacán": {
+                    "promedio_idtp": 80.1,
+                    "cantidad_taquerias": 29,
+                    "maximo_idtp": 92.7,
+                    "minimo_idtp": 59.6
+                },
+                "Benito Juárez": {
+                    "promedio_idtp": 78.9,
+                    "cantidad_taquerias": 24,
+                    "maximo_idtp": 91.5,
+                    "minimo_idtp": 40.1
+                },
+                "Tlalpan": {
+                    "promedio_idtp": 76.2,
+                    "cantidad_taquerias": 29,
+                    "maximo_idtp": 91.6,
+                    "minimo_idtp": 44.1
+                }
+            }
+        };
+
+        function initializeDashboard() {
+            updateStats();
+            loadRankingData();
+            loadComponentesData();
+            loadCategoriasData();
+            loadAlcaldiasData();
+            loadAnalisisData();
+        }
+
+        function updateStats() {
+            const resumen = idtpData.resumen;
+            const mejorIdtp = idtpData.top_10_idtp[0];
+
+            document.getElementById('total-taquerias').textContent = resumen.total_taquerias_pastor;
+            document.getElementById('promedio-idtp').textContent = resumen.promedio_idtp.toFixed(1);
+            document.getElementById('maximo-idtp').textContent = resumen.maximo_idtp.toFixed(1);
+            document.getElementById('devocion-extrema').textContent = idtpData.categorias_devocion['🔥 Devoción Extrema (90-100)'].length;
+            
+            if (mejorIdtp) {
+                document.getElementById('mejor-idtp-info').innerHTML = `
+                    <strong>${mejorIdtp.nombre}</strong><br>
+                    IDTP: ${mejorIdtp.idtp.toFixed(1)} | ${mejorIdtp.calificacion_norm.toFixed(1)} Cal | ${mejorIdtp.nps_norm.toFixed(1)} NPS<br>
+                    📍 ${mejorIdtp.alcaldia} | ${mejorIdtp.total_resenas.toLocaleString()} reseñas
+                `;
+            }
+        }
+
+        function loadRankingData() {
+            const topIdtp = idtpData.top_10_idtp;
+            
+            // Gráfico de barras para IDTP
+            const ctx = document.getElementById('idtpChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topIdtp.map(t => t.nombre.split(' ')[0] + '...'),
+                    datasets: [{
+                        label: 'IDTP',
+                        data: topIdtp.map(t => t.idtp),
+                        backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Top 10 - Índice de Devoción al Taco de Pastor',
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: 'IDTP Score' }
+                        }
+                    }
+                }
+            });
+
+            // Tabla de ranking
+            const tbody = document.getElementById('idtp-table-body');
+            tbody.innerHTML = '';
+            
+                         topIdtp.forEach((taqueria, index) => {
+                 const row = document.createElement('tr');
+                 const mapsLink = taqueria.url_maps ? `href="${taqueria.url_maps}" target="_blank"` : '';
+                 const linkClass = taqueria.url_maps ? 'taqueria-link' : '';
+                 
+                 row.innerHTML = `
+                     <td><strong>${index + 1}</strong></td>
+                     <td><strong><a ${mapsLink} class="${linkClass}">${taqueria.nombre}</a></strong></td>
+                     <td><span class="idtp-score ${getIdtpClass(taqueria.idtp)}">${taqueria.idtp.toFixed(1)}</span></td>
+                     <td class="component-score">${taqueria.calificacion_norm.toFixed(1)}</td>
+                     <td class="component-score">${taqueria.nps_norm.toFixed(1)}</td>
+                     <td class="component-score">${taqueria.sentimiento_score.toFixed(1)}</td>
+                     <td class="component-score">${taqueria.popularidad_norm.toFixed(1)}</td>
+                     <td>${taqueria.total_resenas.toLocaleString()}</td>
+                     <td class="location">${taqueria.alcaldia}</td>
+                 `;
+                 tbody.appendChild(row);
+             });
+        }
+
+        function loadComponentesData() {
+            const topIdtp = idtpData.top_10_idtp;
+            
+            // Gráfico de componentes
+            const ctx = document.getElementById('componentesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: topIdtp.map(t => t.nombre.split(' ')[0] + '...'),
+                    datasets: [
+                        {
+                            label: 'Calificación',
+                            data: topIdtp.map(t => t.calificacion_norm),
+                            borderColor: 'rgba(52, 152, 219, 1)',
+                            backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'NPS',
+                            data: topIdtp.map(t => t.nps_norm),
+                            borderColor: 'rgba(46, 204, 113, 1)',
+                            backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Sentimiento',
+                            data: topIdtp.map(t => t.sentimiento_score),
+                            borderColor: 'rgba(155, 89, 182, 1)',
+                            backgroundColor: 'rgba(155, 89, 182, 0.2)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Popularidad',
+                            data: topIdtp.map(t => t.popularidad_norm),
+                            borderColor: 'rgba(241, 196, 15, 1)',
+                            backgroundColor: 'rgba(241, 196, 15, 0.2)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Componentes del IDTP - Top 10',
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Tabla de componentes
+            const tbody = document.getElementById('componentes-table-body');
+            tbody.innerHTML = '';
+            
+            const componentes = [
+                { nombre: 'Calificación', mejor: topIdtp.reduce((a, b) => a.calificacion_norm > b.calificacion_norm ? a : b) },
+                { nombre: 'NPS', mejor: topIdtp.reduce((a, b) => a.nps_norm > b.nps_norm ? a : b) },
+                { nombre: 'Sentimiento', mejor: topIdtp.reduce((a, b) => a.sentimiento_score > b.sentimiento_score ? a : b) },
+                { nombre: 'Popularidad', mejor: topIdtp.reduce((a, b) => a.popularidad_norm > b.popularidad_norm ? a : b) }
+            ];
+            
+                         componentes.forEach(comp => {
+                 const row = document.createElement('tr');
+                 let score = 0;
+                 
+                 // Obtener el score correcto según el componente
+                 if (comp.nombre === 'Calificación') {
+                     score = comp.mejor.calificacion_norm;
+                 } else if (comp.nombre === 'NPS') {
+                     score = comp.mejor.nps_norm;
+                 } else if (comp.nombre === 'Sentimiento') {
+                     score = comp.mejor.sentimiento_score;
+                 } else if (comp.nombre === 'Popularidad') {
+                     score = comp.mejor.popularidad_norm;
+                 }
+                 
+                 row.innerHTML = `
+                     <td><strong>${comp.nombre}</strong></td>
+                     <td>${comp.mejor.nombre}</td>
+                     <td>${score.toFixed(1)}</td>
+                     <td><span class="idtp-score ${getIdtpClass(comp.mejor.idtp)}">${comp.mejor.idtp.toFixed(1)}</span></td>
+                 `;
+                 tbody.appendChild(row);
+             });
+        }
+
+        function loadCategoriasData() {
+            const categorias = idtpData.categorias_devocion;
+            
+            // Gráfico de categorías
+            const ctx = document.getElementById('categoriasChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categorias).map(k => k.split('(')[0].trim()),
+                    datasets: [{
+                        data: Object.values(categorias).map(cat => cat.length),
+                        backgroundColor: [
+                            'rgba(231, 76, 60, 0.8)',
+                            'rgba(241, 196, 15, 0.8)',
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(46, 204, 113, 0.8)',
+                            'rgba(149, 165, 166, 0.8)',
+                            'rgba(127, 140, 141, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Distribución por Categorías de Devoción',
+                            font: { size: 16 }
+                        }
+                    }
+                }
+            });
+
+            // Contenedor de categorías
+            const container = document.getElementById('categorias-container');
+            let html = '';
+            
+            Object.entries(categorias).forEach(([categoria, taquerias]) => {
+                if (taquerias.length > 0) {
+                    html += `
+                        <h3>${categoria}</h3>
+                        <table class="ranking-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Taquería</th>
+                                    <th>IDTP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                                         taquerias.slice(0, 5).forEach((taqueria, index) => {
+                         // Buscar la taquería completa en top_10_idtp para obtener el enlace
+                         const taqueriaCompleta = idtpData.top_10_idtp.find(t => t.nombre === taqueria.nombre);
+                         const mapsLink = taqueriaCompleta && taqueriaCompleta.url_maps ? 
+                             `href="${taqueriaCompleta.url_maps}" target="_blank"` : '';
+                         const linkClass = taqueriaCompleta && taqueriaCompleta.url_maps ? 'taqueria-link' : '';
+                         
+                         html += `
+                             <tr>
+                                 <td><strong>${index + 1}</strong></td>
+                                 <td><strong><a ${mapsLink} class="${linkClass}">${taqueria.nombre}</a></strong></td>
+                                 <td><span class="idtp-score ${getIdtpClass(taqueria.idtp)}">${taqueria.idtp.toFixed(1)}</span></td>
+                             </tr>
+                         `;
+                     });
+                    
+                    html += '</tbody></table><br>';
+                }
+            });
+            
+            container.innerHTML = html;
+        }
+
+        function loadAlcaldiasData() {
+            const alcaldias = idtpData.analisis_alcaldias;
+            
+            // Gráfico de alcaldías
+            const ctx = document.getElementById('alcaldiasChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(alcaldias),
+                    datasets: [{
+                        label: 'Promedio IDTP',
+                        data: Object.values(alcaldias).map(a => a.promedio_idtp),
+                        backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                        borderColor: 'rgba(231, 76, 60, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Promedio IDTP por Alcaldía',
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Tabla de alcaldías
+            const tbody = document.getElementById('alcaldias-table-body');
+            tbody.innerHTML = '';
+            
+            const sortedAlcaldias = Object.entries(alcaldias).sort((a, b) => b[1].promedio_idtp - a[1].promedio_idtp);
+            
+            sortedAlcaldias.forEach(([alcaldia, data]) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${alcaldia}</strong></td>
+                    <td><span class="idtp-score ${getIdtpClass(data.promedio_idtp)}">${data.promedio_idtp.toFixed(1)}</span></td>
+                    <td>${data.cantidad_taquerias}</td>
+                    <td>${data.maximo_idtp.toFixed(1)}</td>
+                    <td>${data.minimo_idtp.toFixed(1)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+                 function loadAnalisisData() {
+             // Gráfico de distribución (barras)
+             const ctx1 = document.getElementById('distribucionChart').getContext('2d');
+             
+             // Crear rangos para la distribución
+             const ranges = [
+                 { min: 90, max: 100, label: '90-100' },
+                 { min: 80, max: 89, label: '80-89' },
+                 { min: 70, max: 79, label: '70-79' },
+                 { min: 60, max: 69, label: '60-69' },
+                 { min: 50, max: 59, label: '50-59' },
+                 { min: 0, max: 49, label: '<50' }
+             ];
+             
+             const distributionData = ranges.map(range => {
+                 return idtpData.top_10_idtp.filter(t => t.idtp >= range.min && t.idtp <= range.max).length;
+             });
+             
+             new Chart(ctx1, {
+                 type: 'bar',
+                 data: {
+                     labels: ranges.map(r => r.label),
+                     datasets: [{
+                         label: 'Cantidad de Taquerías',
+                         data: distributionData,
+                         backgroundColor: 'rgba(231, 76, 60, 0.7)',
+                         borderColor: 'rgba(231, 76, 60, 1)',
+                         borderWidth: 2
+                     }]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     plugins: {
+                         title: {
+                             display: true,
+                             text: 'Distribución del IDTP - Top 10',
+                             font: { size: 16 }
+                         }
+                     },
+                     scales: {
+                         y: {
+                             beginAtZero: true,
+                             title: { display: true, text: 'Cantidad de Taquerías' }
+                         },
+                         x: {
+                             title: { display: true, text: 'Rango IDTP' }
+                         }
+                     }
+                 }
+             });
+
+             // Gráfico de correlación (scatter plot)
+             const ctx2 = document.getElementById('correlacionChart').getContext('2d');
+             new Chart(ctx2, {
+                 type: 'scatter',
+                 data: {
+                     datasets: [{
+                         label: 'Calificación vs IDTP',
+                         data: idtpData.top_10_idtp.map(t => ({
+                             x: t.calificacion_norm,
+                             y: t.idtp
+                         })),
+                         backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                         borderColor: 'rgba(52, 152, 219, 1)',
+                         borderWidth: 2
+                     }]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     plugins: {
+                         title: {
+                             display: true,
+                             text: 'Correlación: Calificación vs IDTP',
+                             font: { size: 16 }
+                         }
+                     },
+                     scales: {
+                         x: {
+                             title: { display: true, text: 'Calificación Normalizada' },
+                             min: 80,
+                             max: 100
+                         },
+                         y: {
+                             title: { display: true, text: 'IDTP Score' },
+                             min: 85,
+                             max: 95
+                         }
+                     }
+                 }
+             });
+
+             // Gráfico de tendencias (línea)
+             const ctx3 = document.getElementById('tendenciasChart').getContext('2d');
+             new Chart(ctx3, {
+                 type: 'line',
+                 data: {
+                     labels: idtpData.top_10_idtp.map((t, i) => `#${i + 1}`),
+                     datasets: [
+                         {
+                             label: 'IDTP',
+                             data: idtpData.top_10_idtp.map(t => t.idtp),
+                             borderColor: 'rgba(231, 76, 60, 1)',
+                             backgroundColor: 'rgba(231, 76, 60, 0.2)',
+                             tension: 0.4
+                         },
+                         {
+                             label: 'NPS',
+                             data: idtpData.top_10_idtp.map(t => t.nps_norm),
+                             borderColor: 'rgba(46, 204, 113, 1)',
+                             backgroundColor: 'rgba(46, 204, 113, 0.2)',
+                             tension: 0.4
+                         }
+                     ]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     plugins: {
+                         title: {
+                             display: true,
+                             text: 'Tendencias: IDTP vs NPS',
+                             font: { size: 16 }
+                         }
+                     },
+                     scales: {
+                         y: {
+                             beginAtZero: true,
+                             max: 100
+                         }
+                     }
+                 }
+             });
+         }
+
+        function getIdtpClass(idtp) {
+            if (idtp >= 90) return 'idtp-extreme';
+            if (idtp >= 80) return 'idtp-superior';
+            if (idtp >= 70) return 'idtp-alta';
+            if (idtp >= 60) return 'idtp-media';
+            if (idtp >= 50) return 'idtp-basica';
+            return 'idtp-baja';
+        }
+
+        function showTab(tabName) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Desactivar todas las pestañas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar pestaña seleccionada
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Inicializar dashboard al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+        });
+    </script>
+</body>
+</html> 
